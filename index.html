@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAMPID Kelurahan Serengan</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.08) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(255,255,255,0.06) 0%, transparent 40%),
+      linear-gradient(135deg, #0f2a4a 0%, #16406e 45%, #1e5c9c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.25;
+    z-index: 0;
+  }
+  .blob1 { width: 320px; height: 320px; background: #ffb703; top: -80px; left: -80px; }
+  .blob2 { width: 260px; height: 260px; background: #4cc9f0; bottom: -60px; right: -60px; }
+
+  .main-card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255,255,255,0.97);
+    border-radius: 24px;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.4);
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0f2a4a 0%, #1e5c9c 100%);
+    color: #fff;
+    padding: 38px 20px 46px;
+    position: relative;
+  }
+
+  .header::after {
+    content: "";
+    position: absolute;
+    bottom: -1px; left: 0;
+    width: 100%; height: 30px;
+    background: rgba(255,255,255,0.97);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+
+  .logo-circle {
+    width: 78px;
+    height: 78px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    font-size: 34px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+
+  .header h1 {
+    font-size: 24px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .header p {
+    font-size: 13px;
+    opacity: 0.85;
+    line-height: 1.5;
+  }
+
+  .badge {
+    display: inline-block;
+    margin-top: 12px;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 14px;
+    border-radius: 50px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+
+  .content {
+    padding: 10px 28px 32px;
+  }
+
+  .content p {
+    color: #4a5568;
+    font-size: 14.5px;
+    line-height: 1.7;
+    margin-bottom: 26px;
+  }
+
+  .btn-buka {
+    background: linear-gradient(135deg, #1e5c9c, #0f2a4a);
+    color: #fff;
+    border: none;
+    padding: 15px 40px;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 24px rgba(15,42,74,0.35);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-buka:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(15,42,74,0.45);
+  }
+
+  .info-strip {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px dashed #e2e8f0;
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+
+  .footer {
+    padding: 14px;
+    font-size: 11.5px;
+    color: #a0aec0;
+    background: #f8fafc;
+  }
+
+  /* ==== Modal Fullscreen ==== */
+  .overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #0f2a4a;
+    z-index: 999;
+    flex-direction: column;
+  }
+
+  .overlay.active {
+    display: flex;
+  }
+
+  .modal-topbar {
+    background: linear-gradient(135deg, #0f2a4a, #1e5c9c);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+    z-index: 2;
+  }
+
+  .modal-topbar .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  .modal-topbar .title-group span.dot {
+    width: 9px;
+    height: 9px;
+    background: #4ade80;
+    border-radius: 50%;
+    display: inline-block;
+    animation: blink 1.6s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  .topbar-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .topbar-actions button {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .topbar-actions button:hover {
+    background: rgba(255,255,255,0.3);
+  }
+
+  .modal-body-frame {
+    flex: 1;
+    position: relative;
+    background: #fff;
+  }
+
+  .modal-body-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+
+  .loader {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    gap: 14px;
+    transition: opacity 0.3s ease;
+  }
+
+  .spinner {
+    width: 46px;
+    height: 46px;
+    border: 4px solid #dbe7f5;
+    border-top-color: #1e5c9c;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loader p {
+    color: #64748b;
+    font-size: 13.5px;
+  }
+
+  .loader.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <div class="main-card">
+    <div class="header">
+      <div class="logo-circle">🏛️</div>
+      <h1>LAMPID</h1>
+      <p>Layanan Administrasi Kependudukan Terpadu<br>Kelurahan Serengan</p>
+      <span class="badge">● Layanan Online Aktif</span>
+    </div>
+
+    <div class="content">
+      <p>Ajukan dan pantau layanan administrasi kependudukan warga Kelurahan Serengan secara online, cepat, dan tanpa antre.</p>
+      <button class="btn-buka" onclick="bukaPopup()">🔗 Buka Aplikasi LAMPID</button>
+
+      <div class="info-strip">
+        <span>⚡ Cepat</span>
+        <span>🔒 Aman</span>
+        <span>🕒 24 Jam</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      &copy; 2026 Kelurahan Serengan — Kota Surakarta
+    </div>
+  </div>
+
+  <!-- Modal Fullscreen dengan iframe -->
+  <div class="overlay" id="modalOverlay">
+    <div class="modal-topbar">
+      <div class="title-group">
+        <span class="dot"></span>
+        Aplikasi LAMPID — Kelurahan Serengan
+      </div>
+      <div class="topbar-actions">
+        <button onclick="reloadFrame()" title="Muat ulang">⟳</button>
+        <button onclick="tutupPopup()" title="Tutup">✕</button>
+      </div>
+    </div>
+    <div class="modal-body-frame">
+      <div class="loader" id="loaderEl">
+        <div class="spinner"></div>
+        <p>Memuat aplikasi LAMPID...</p>
+      </div>
+      <iframe id="lampidFrame" src="" title="LAMPID"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const LAMPID_URL = "https://script.google.com/macros/s/AKfycbx-gYd4gXtfhPMAvam1pl0YHNgdM_UCDavSENDvvhhFyW6EppxxbnKwtdkDLwtu1kLfFg/exec";
+
+    function bukaPopup() {
+      const overlay = document.getElementById('modalOverlay');
+      const frame = document.getElementById('lampidFrame');
+      const loader = document.getElementById('loaderEl');
+
+      loader.classList.remove('hide');
+      frame.src = LAMPID_URL;
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function tutupPopup() {
+      const overlay = document.getElementById('modalOverlay');
+      const frame = document.getElementById('lampidFrame');
+
+      overlay.classList.remove('active');
+      frame.src = "";
+      document.body.style.overflow = '';
+    }
+
+    function reloadFrame() {
+      const frame = document.getElementById('lampidFrame');
+      const loader = document.getElementById('loaderEl');
+      loader.classList.remove('hide');
+      frame.src = frame.src;
+    }
+
+    document.getElementById('lampidFrame').addEventListener('load', function() {
+      const loader = document.getElementById('loaderEl');
+      if (this.src) loader.classList.add('hide');
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === "Escape") tutupPopup();
+    });
+  </script>
+
+</body>
+</html>
